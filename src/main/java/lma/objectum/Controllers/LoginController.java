@@ -39,6 +39,8 @@ import org.mindrot.jbcrypt.BCrypt;
 
 public class LoginController {
 
+    public static boolean TEST_MODE = false;
+
     @FXML
     private TextField usernameTextField;
 
@@ -59,6 +61,63 @@ public class LoginController {
 
     @FXML
     private ImageView brandingImageView;
+
+    public TextField getUsernameTextField() {
+        return usernameTextField;
+    }
+
+    public void setUsernameTextField(TextField usernameTextField) {
+        this.usernameTextField = usernameTextField;
+    }
+
+    public PasswordField getPasswordTextField() {
+        return passwordTextField;
+    }
+
+    public void setPasswordTextField(PasswordField passwordTextField) {
+        this.passwordTextField = passwordTextField;
+    }
+
+    public Button getLogInButton() {
+        return logInButton;
+    }
+
+    public void setLogInButton(Button logInButton) {
+        this.logInButton = logInButton;
+    }
+
+    public Button getRegisterButton() {
+        return registerButton;
+    }
+
+    public void setRegisterButton(Button registerButton) {
+        this.registerButton = registerButton;
+    }
+
+    public Button getCancelButton() {
+        return cancelButton;
+    }
+
+    public void setCancelButton(Button cancelButton) {
+        this.cancelButton = cancelButton;
+    }
+
+    public Label getLoginMessageLabel() {
+        return loginMessageLabel;
+    }
+
+    public void setLoginMessageLabel(Label loginMessageLabel) {
+        this.loginMessageLabel = loginMessageLabel;
+    }
+
+    public ImageView getBrandingImageView() {
+        return brandingImageView;
+    }
+
+    public void setBrandingImageView(ImageView brandingImageView) {
+        this.brandingImageView = brandingImageView;
+    }
+
 
     /**
      * Initializing Sign-In for members.
@@ -119,7 +178,7 @@ public class LoginController {
     /**
      * open main page.
      */
-    private void showHomePage() throws IOException {
+    void showHomePage() throws IOException {
         String fxmlPath = "/lma/objectum/fxml/Home.fxml";
         String musicPath = getClass().getResource("/lma/objectum/music/music.mp3").toString();
         Stage homeStage = StageUtils.loadStageWithMusic(fxmlPath, "Main Application", musicPath);
@@ -132,7 +191,7 @@ public class LoginController {
     /**
      * Admin homepage.
      */
-    private void showAdminHomePage() {
+    void showAdminHomePage() {
 
         try {
             Stage adminStage = StageUtils.loadFXMLStage(
@@ -158,8 +217,8 @@ public class LoginController {
      */
     private void validateLogin() throws SQLException {
 
-        DatabaseConnection connectNow = DatabaseConnection.getInstance();
-        Connection connectDB = connectNow.getConnection();
+        DatabaseConnection connectNow = DatabaseConnection.getInstance(); // DtbConnect instance (Singleton)
+        Connection connectDB = connectNow.getConnection(); // connectDB = databaseLink with url, databaseUser, databasePassword of local workbrench - 1 connection to MySQL
         String verifyLogin = "SELECT id, password, role FROM useraccount WHERE username = ?";
 
         try {
@@ -184,23 +243,32 @@ public class LoginController {
                         loginMessageLabel.setText("Login Member successful! Welcome!");
                         loginMessageLabel.getStyleClass().clear();
                         loginMessageLabel.getStyleClass().add("success-label");
-                        PauseTransition pause = new PauseTransition(Duration.seconds(3));
-                        pause.setOnFinished(event -> {
-                            try {
-                                showHomePage();
-                            } catch (IOException e) {
-                                throw new RuntimeException(e);
-                            }
-                        });
-                        pause.play();
+                        if (TEST_MODE) {
+                            showHomePage();
+                        } else {
+                            PauseTransition pause = new PauseTransition(Duration.seconds(3));
+                            pause.setOnFinished(event -> {
+                                try {
+                                    showHomePage();
+                                } catch (IOException e) {
+                                    throw new RuntimeException(e);
+                                }
+                            });
+                            pause.play();
+                        }
+
 
                     } else {
                         loginMessageLabel.setText("Login Admin successful! Welcome!");
                         loginMessageLabel.getStyleClass().clear();
                         loginMessageLabel.getStyleClass().add("success-label");
-                        PauseTransition pause = new PauseTransition(Duration.seconds(3));
-                        pause.setOnFinished(event -> showAdminHomePage());
-                        pause.play();
+                        if (TEST_MODE) {
+                            showAdminHomePage();
+                        } else {
+                            PauseTransition pause = new PauseTransition(Duration.seconds(3));
+                            pause.setOnFinished(event -> showAdminHomePage());
+                            pause.play();
+                        }
                     }
                 } else {
                     loginMessageLabel.setText("Invalid login. Please try again.");
@@ -221,6 +289,8 @@ public class LoginController {
             loginMessageLabel.getStyleClass().clear();
             loginMessageLabel.getStyleClass().add("warning-label");
             setTimeline();
+        } catch (IOException e) {
+            throw new RuntimeException(e);
         }
     }
 

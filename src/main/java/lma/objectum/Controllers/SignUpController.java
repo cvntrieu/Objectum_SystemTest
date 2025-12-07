@@ -35,19 +35,19 @@ public class SignUpController implements Initializable {
     protected Button backTologinButton;
 
     @FXML
-    private TextField firstnameTextField;
+    protected TextField firstnameTextField;
 
     @FXML
-    private TextField lastnameTextField;
+    protected TextField lastnameTextField;
 
     @FXML
-    private TextField usernameTextField;
+    protected TextField usernameTextField;
 
     @FXML
-    private PasswordField passwordTextField;
+    protected PasswordField passwordTextField;
 
     @FXML
-    private Label registerMessageLabel;
+    protected Label registerMessageLabel;
 
     /**
      * Intializing methods.
@@ -133,7 +133,7 @@ public class SignUpController implements Initializable {
      * @param event event
      */
     @FXML
-    private void registerUser(ActionEvent event) throws SQLException {
+    protected void registerUser(ActionEvent event) throws SQLException {
 
         DatabaseConnection connectNow = DatabaseConnection.getInstance();
         Connection connectDB = connectNow.getConnection();
@@ -144,7 +144,6 @@ public class SignUpController implements Initializable {
         String password = passwordTextField.getText();
 
         String hashedPassword = BCrypt.hashpw(password, BCrypt.gensalt());
-
         String insertToRegister = "INSERT INTO useraccount(lastname, firstname, username, password) VALUES (?, ?, ?, ?)";
 
         try {
@@ -172,7 +171,7 @@ public class SignUpController implements Initializable {
      * @param event event
      */
     @FXML
-    private void redirectToLogin(ActionEvent event) {
+    protected void redirectToLogin(ActionEvent event) {
         try {
             Stage loginStage = StageUtils.loadFXMLStage(
                     "/lma/objectum/fxml/App.fxml",
